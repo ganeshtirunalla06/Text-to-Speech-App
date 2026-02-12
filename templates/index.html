@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Text to Speech Converter</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h2>Text to Human Voice Converter</h2>
+
+      <textarea
+        id="textInput"
+        placeholder="Enter large text here..."
+      ></textarea>
+
+      <button onclick="convertText()">Convert to Speech</button>
+
+      <div id="loading" style="display: none">Generating audio...</div>
+
+      <audio id="audioPlayer" controls></audio>
+    </div>
+
+    <script>
+      function convertText() {
+        const text = document.getElementById("textInput").value;
+        const loading = document.getElementById("loading");
+
+        if (text.trim() === "") {
+          alert("Please enter some text.");
+          return;
+        }
+
+        loading.style.display = "block";
+
+        fetch("/convert", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ text: text }),
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            loading.style.display = "none";
+
+            if (data.audio_url) {
+              const audio = document.getElementById("audioPlayer");
+              audio.src = data.audio_url;
+              audio.play();
+            } else {
+              alert(data.error);
+            }
+          })
+          .catch(() => {
+            loading.style.display = "none";
+            alert("Something went wrong.");
+          });
+      }
+    </script>
+  </body>
+</html>
